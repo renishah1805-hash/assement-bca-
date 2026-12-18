@@ -1,0 +1,271 @@
+
+#include <iostream>
+#include <string>
+#include <fstream>
+using namespace std;
+
+const int MAX = 10;
+
+class Visitor
+{
+private:
+    int id;
+    string name;
+    double paid;
+
+public:
+    Visitor(string n, int i, double p)
+    {
+        name = n;
+        id = i;
+        paid = p;
+    }
+
+    int getID() { return id; }
+    string getName() { return name; }
+    double getPaid() { return paid; }
+
+    virtual double calFee() = 0;
+    virtual string getPass() = 0;
+
+    double getDue()
+    {
+        return calFee() - paid;
+    }
+
+    bool payAmount(double amount)
+    {
+        if (amount <= 0 || amount > getDue())
+        {
+            cout << "Invalid payment!" << endl;
+            return false;
+        }
+
+        paid += amount;
+        cout << "Payment successful!" << endl;
+        return true;
+    }
+
+    virtual ~Visitor()
+    {
+        cout << "Visitor destroyed." << endl;
+    }
+};
+
+// Day Pass class
+class DayPass : public Visitor
+{
+private:
+    int days;
+
+public:
+    DayPass(string n, int i, double p, int d)
+        : Visitor(n, i, p)
+    {
+        days = d;
+    }
+
+    double calFee() override
+    {
+        return days * 300;
+    }
+
+    string getPass() override
+    {
+        return "Day Pass";
+    }
+};
+
+// All Access class
+class AllAccess : public Visitor
+{
+public:
+    AllAccess(string n, int i, double p)
+        : Visitor(n, i, p)
+    {
+    }
+
+    double calFee() override
+    {
+        return 799;
+    }
+
+    string getPass() override
+    {
+        return "All Access";
+    }
+};
+
+Visitor* visitorList[MAX];
+int count = 0;
+int nextId = 1;
+
+// Add Day Pass visitor
+void addDayPass()
+{
+    if (count >= MAX)
+    {
+        cout << "Visitor limit reached!" << endl;
+        return;
+    }
+
+    string name;
+    int days;
+
+    cout << "Enter name: ";
+    cin >> name;
+
+    do
+    {
+        cout << "Enter days (1-3): ";
+        cin >> days;
+    } while (days < 1 || days > 3);
+
+    visitorList[count] = new DayPass(name, nextId++, 0, days);
+    count++;
+
+    cout << "Day Pass added!" << endl;
+}
+
+// Add All Access visitor
+void addAllAccess()
+{
+    if (count >= MAX)
+    {
+        cout << "Visitor limit reached!" << endl;
+        return;
+    }
+
+    string name;
+
+    cout << "Enter name: ";
+    cin >> name;
+
+    visitorList[count] = new AllAccess(name, nextId++, 0);
+    count++;
+
+    cout << "All Access added!" << endl;
+}
+
+// Show all visitors
+void showVisitors()
+{
+    double totalFee = 0, totalPaid = 0, totalDue = 0;
+
+    cout << "\nID  Name  Pass  Fee  Paid  Due\n";
+
+    for (int i = 0; i < count; i++)
+    {
+        double fee = visitorList[i]->calFee();
+        double paid = visitorList[i]->getPaid();
+        double due = visitorList[i]->getDue();
+
+        cout << visitorList[i]->getID() << "  "
+             << visitorList[i]->getName() << "  "
+             << visitorList[i]->getPass() << "  "
+             << fee << "  " << paid << "  " << due << endl;
+
+        totalFee += fee;
+        totalPaid += paid;
+        totalDue += due;
+    }
+
+    cout << "Total Fee: " << totalFee << endl;
+    cout << "Total Paid: " << totalPaid << endl;
+    cout << "Total Due: " << totalDue << endl;
+}
+
+// Receive payment
+void receivePayment()
+{
+    int id;
+    double amount;
+
+    cout << "Enter visitor ID: ";
+    cin >> id;
+
+    for (int i = 0; i < count; i++)
+    {
+        if (visitorList[i]->getID() == id)
+        {
+            cout << "Enter amount: ";
+            cin >> amount;
+
+            visitorList[i]->payAmount(amount);
+            return;
+        }
+    }
+
+    cout << "Visitor not found!" << endl;
+}
+
+// Save details
+void saveData()
+{
+    ofstream file("visitors.txt");
+
+    for (int i = 0; i < count; i++)
+    {
+        file << visitorList[i]->getID() << " "
+             << visitorList[i]->getName() << " "
+             << visitorList[i]->getPass() << " "
+             << visitorList[i]->calFee() << " "
+             << visitorList[i]->getPaid() << " "
+             << visitorList[i]->getDue() << endl;
+    }
+
+    file.close();
+    cout << "Data saved!" << endl;
+}
+
+int main()
+{
+    int choice;
+
+    do
+    {
+        cout << "\n--- VISITOR MENU ---\n";
+        cout << "1. Add Day Pass\n";
+        cout << "2. Add All Access\n";
+        cout << "3. Show Visitors\n";
+        cout << "4. Receive Payment\n";
+        cout << "5. Save and Exit\n";
+        cout << "Enter choice: ";
+        cin >> choice;
+
+        switch (choice)
+        {
+            case 1:
+                addDayPass();
+                break;
+
+            case 2:
+                addAllAccess();
+                break;
+
+            case 3:
+                showVisitors();
+                break;
+
+            case 4:
+                receivePayment();
+                break;
+
+            case 5:
+                saveData();
+                break;
+
+            default:
+                cout << "Invalid choice!" << endl;
+        }
+
+    } while (choice != 5);
+
+    for (int i = 0; i < count; i++)
+    {
+        delete visitorList[i];
+    }
+
+    return 0;
+}
+ 

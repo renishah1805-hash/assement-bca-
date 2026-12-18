@@ -1,0 +1,51 @@
+1)       ( START )
+           |
+           v
+    / Enter Average /
+           |
+           v
+     < Average < 40? >
+        /       \
+      Yes        No
+       |          |
+       v          v
+ / Eliminated /  < Average < 60? >
+                   /       \
+                 Yes        No
+                  |          |
+                  v          v
+              / Silver /  < Average < 75? >
+                           /       \
+                         Yes        No
+                          |          |
+                          v          v
+                       / Gold /  / Diamond /
+                          |          |
+                          +----+-----+
+                               |
+                               v
+                           (STOP)
+
+2)
+START
+Input average
+IF average < 40
+    Print Eliminated
+ELSE IF average < 60
+    Print Silver
+ELSE IF average < 75
+    Print Gold
+ELSE
+    Print Diamond
+STOP
+
+3)Trace Table (Largest of Three Numbers)
+Given numbers:
+- a = 91
+- b = 87
+- c = 96
+Logic:
+1. First, compare a and b.
+2. If a is greater, largest = a; otherwise, largest = b.
+3. Compare c with largest.
+4. The greatest number is the final answer.

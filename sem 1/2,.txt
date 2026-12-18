@@ -1,0 +1,126 @@
+#include <stdio.h>
+#include<string.h>
+#include<ctype.h>
+#define Players 5
+#define Matches 3
+int total(int p[]){
+    int total=0;
+    for(int i=0;i<Matches;i++){
+        total=total+p[i];
+    }
+    return total;
+}
+int avg(int total){
+    return (float)total/Matches;
+}
+int main()
+{
+    char players[Players][50];
+    int matches[Players][Matches];
+    int ch,total;
+    float avg[Players];
+    char tier[50];
+    do{
+        printf("\n-----Menu----\n");
+        printf("1.Enter scores\n");
+        printf("2.show  leaderload\n");
+        printf("3.Match averages\n");
+        printf("4.search players\n");
+        printf("5.Exit\n");
+        printf("enter your choice:");
+        scanf("%d",&ch);
+        switch(ch){
+            case 1:
+            for(int i=0;i<Players;i++){
+               
+                printf("enter name %d:",i+1);
+                scanf("%s",players[i]);
+                for(int f=0;f<Matches;f++){
+                    printf("enter scores of %d:",f+1);
+                    scanf("%d",&matches[i][f]);
+                        while(matches[i][f]<0 || matches[i][f]>100){
+                        printf("scores must be between 0 and 100.\n");
+                        printf("enter scores of %d:",f+1);
+                        scanf("%d",&matches[i][f]);
+                        }
+                    
+                }
+                
+                
+            }
+            break;
+            case 2:
+            for(int i=0;i<Players;i++){
+                total=0;
+                printf("\nName:%s\n",players[i]);
+                for(int f=0;f<Matches;f++){
+                    printf("Score of %d match:%d\n",f+1,matches[i][f]);
+                    total=total+ matches[i][f];
+
+                }printf("Total scores:%d\n",total);
+                avg[i]=total/3;
+                printf("Average of 3:%.2f\n",avg[i]);
+                if(avg[i]<40){
+                    printf("Eliminated\n");
+                    strcpy(tier, "Eliminated");
+                    
+                }else if(avg[i]<=60){
+                    printf("Silver\n");
+                    strcpy(tier, "Silver");
+
+
+                }else if(avg[i]<=75){
+                    printf("Gold\n");
+            strcpy(tier, "Gold");
+
+                }else{
+                    printf("Diamond\n");
+            strcpy(tier, "Diamond");
+
+                }
+                printf("\n----------------------------------------\n");
+                
+            }
+            break;
+            case 3:
+            for(int i=0;i<Players;i++){
+                printf("Average:%.2f\n",avg[i]);
+            }
+            break;
+            case 4:
+            int id,found=0;
+            printf("enter id to search:");
+            scanf("%d",&id);
+            for(int i=0;i<Players;i++){
+                if(id==i+1){
+                    found=1;
+                printf("\nName:%s\n",players[i]);
+                for(int f=0;f<Matches;f++){
+                    printf("Score of %d match:%d\n",f+1,matches[i][f]);
+                }
+                printf("Total scores:%d\n",total);
+                printf("Average of 3:%.2f\n",avg[i]);
+                printf("Tier:%s\n",tier);
+                strcat(players[i],"_cc26");
+                for(int j=0;players[i][j]!='\0';j++){
+                    players[i][j]=tolower((unsigned char)players[i][j]);
+                }printf("gamer tag:%s\n",players[i]);
+                
+                }
+                    
+            }
+            if(found==0){
+                    printf("Player not found\n");
+                }
+            break;
+            case 5:
+            printf("Exit");
+            break;
+            default:
+            printf("invalid choice");
+        }
+        }while(ch!=5);
+        
+    
+    return 0;
+}
